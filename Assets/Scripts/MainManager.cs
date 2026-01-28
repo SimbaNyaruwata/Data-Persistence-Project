@@ -9,23 +9,22 @@ public class MainManager : MonoBehaviour
     public Brick BrickPrefab;
     public int LineCount = 6;
     public Rigidbody Ball;
-
     public Text ScoreText;
+    public Text BestScoreText;
     public GameObject GameOverText;
-    
+
     private bool m_Started = false;
     private int m_Points;
-    
+
     private bool m_GameOver = false;
 
-    
     // Start is called before the first frame update
     void Start()
     {
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
-        
-        int[] pointCountArray = new [] {1,1,2,2,5,5};
+
+        int[] pointCountArray = new[] { 1, 1, 2, 2, 5, 5 };
         for (int i = 0; i < LineCount; ++i)
         {
             for (int x = 0; x < perLine; ++x)
@@ -36,6 +35,10 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+
+        // Display initial scores
+        UpdateScoreText();
+        UpdateBestScoreText();
     }
 
     private void Update()
@@ -48,7 +51,6 @@ public class MainManager : MonoBehaviour
                 float randomDirection = Random.Range(-1.0f, 1.0f);
                 Vector3 forceDir = new Vector3(randomDirection, 1, 0);
                 forceDir.Normalize();
-
                 Ball.transform.SetParent(null);
                 Ball.AddForce(forceDir * 2.0f, ForceMode.VelocityChange);
             }
@@ -65,7 +67,31 @@ public class MainManager : MonoBehaviour
     void AddPoint(int point)
     {
         m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+        UpdateScoreText();
+
+        // Check if we beat the high score
+        if (m_Points > GameManager.Instance.highScore)
+        {
+            GameManager.Instance.SaveHighScore(m_Points, GameManager.Instance.playerName);
+            UpdateBestScoreText();
+        }
+    }
+
+    void UpdateScoreText()
+    {
+        ScoreText.text = "Score : " + m_Points;
+    }
+
+    void UpdateBestScoreText()
+    {
+        if (GameManager.Instance.highScore > 0)
+        {
+            BestScoreText.text = "Best Score : " + GameManager.Instance.highScoreName + " : " + GameManager.Instance.highScore;
+        }
+        else
+        {
+            BestScoreText.text = "Best Score : - : 0";
+        }
     }
 
     public void GameOver()
